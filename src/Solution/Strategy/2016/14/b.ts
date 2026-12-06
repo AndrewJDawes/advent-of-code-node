@@ -4,6 +4,7 @@ import {
     findFirstLetterWithStreakOrLonger,
     generateKey,
     gethashFunctionAlwaysStretched,
+    getHashFunctionMemoized,
     getKeyByIndexOrGenerateMemoized,
     hashFunction,
     rangeContainsStreakOrLongerForLetter,
@@ -34,7 +35,10 @@ class Solution implements InterfaceSolutionStrategy {
         const collection: StringCharacterizerFiniteStateMachineCollectionInterface =
             new StringCharacterizerFiniteStateMachineCollectionA(
                 input,
-                gethashFunctionAlwaysStretched(hashFunction, this.stretch),
+                gethashFunctionAlwaysStretched(
+                    getHashFunctionMemoized(),
+                    this.stretch,
+                ),
                 new StringCharacterizerFiniteStateMachineFactoryA(),
             );
         const keyGenerator = generateKey(

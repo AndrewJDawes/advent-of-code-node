@@ -90,32 +90,53 @@ export function hashFunction(subject: string) {
     return md5(subject);
 }
 
+export function getHashFunctionMemoized(): hashFunctionType {
+    const memoized: Map<string, string> = new Map();
+    return (subject: string) => {
+        let hash: string | undefined = memoized.get(subject);
+        if (undefined === hash) {
+            hash = hashFunction(subject);
+            memoized.set(subject, hash);
+        }
+        return hash;
+    };
+}
+
 export type hashFunctionType = (subject: string) => string;
 
-export function generateHashStretched(aHashFunction: hashFunctionType) {
-    let hashMap: Map<string, LinkedHashItemInterface> = new Map();
+export function generateHashStretched(hashFunction: hashFunctionType) {
     return (subject: string, stretch: number) => {
-        let hashItem: LinkedHashItemInterface | undefined =
-            hashMap.get(subject);
-        if (undefined === hashItem) {
-            hashItem = new LinkedHashItemA(aHashFunction(subject));
-            hashMap.set(subject, hashItem);
-        }
+        let hash = hashFunction(subject);
         for (let i = 0; i < stretch; i++) {
-            let nextHashItem: LinkedHashItemInterface | null =
-                hashItem.getChild();
-            if (null === nextHashItem) {
-                nextHashItem = new LinkedHashItemA(
-                    aHashFunction(hashItem.getSubject()),
-                );
-                hashItem.setChild(nextHashItem);
-                nextHashItem.setParent(hashItem);
-                hashMap.set(hashItem.getSubject(), nextHashItem);
-            }
-            hashItem = nextHashItem;
+            hash = hashFunction(hash);
         }
-        return hashItem.getSubject();
+        return hash;
     };
+    // let hashMap: Map<string, LinkedHashItemInterface> = new Map();
+    // return (subject: string, stretch: number) => {
+    //     let hashItem: LinkedHashItemInterface | undefined =
+    //         hashMap.get(subject);
+    //     if (undefined === hashItem) {
+    //         hashItem = new LinkedHashItemA(hashFunction(subject));
+    //         hashMap.set(subject, hashItem);
+    //     }
+    //     for (let i = 0; i < stretch; i++) {
+    //         let nextHashItem: LinkedHashItemInterface | null =
+    //             hashItem.getChild();
+    //         if (null === nextHashItem) {
+    //             const nextHashItemHash = hashFunction(hashItem.getSubject());
+    //             nextHashItem = hashMap.get(nextHashItemHash) ?? null;
+    //             if (null === nextHashItem) {
+    //                 nextHashItem = new LinkedHashItemA(nextHashItemHash);
+    //                 hashMap.set(nextHashItem.getSubject(), nextHashItem);
+    //             }
+    //             hashItem.setChild(nextHashItem);
+    //             nextHashItem.setParent(hashItem);
+    //         }
+    //         hashItem = nextHashItem;
+    //     }
+    //     return hashItem.getSubject();
+    // };
 }
 
 export function gethashFunctionAlwaysStretched(

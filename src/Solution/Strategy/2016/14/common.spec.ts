@@ -19,6 +19,7 @@ import {
     getKeyByIndexOrGenerateMemoized,
     generateHashStretched,
     hashFunction,
+    getHashFunctionMemoized,
 } from './common.js';
 
 describe('Solution 201614', () => {
@@ -526,17 +527,17 @@ describe('Solution 201614', () => {
         });
         describe('generateHashStretched', () => {
             it('returns 577571be4de9dcce85a041ba0410f29f when given abc0 and stretch 0', () => {
-                const sut = generateHashStretched(hashFunction);
+                const sut = generateHashStretched(getHashFunctionMemoized());
                 const result = sut('abc0', 0);
                 expect(result).to.equal('577571be4de9dcce85a041ba0410f29f');
             });
             it('returns eec80a0c92dc8a0777c619d9bb51e910 when given abc0 and stretch 1', () => {
-                const sut = generateHashStretched(hashFunction);
+                const sut = generateHashStretched(getHashFunctionMemoized());
                 const result = sut('abc0', 1);
                 expect(result).to.equal('eec80a0c92dc8a0777c619d9bb51e910');
             });
             it('returns 16062ce768787384c81fe17a7a60c7e3 when given abc0 and stretch 2', () => {
-                const sut = generateHashStretched(hashFunction);
+                const sut = generateHashStretched(getHashFunctionMemoized());
                 const result = sut('abc0', 2);
                 expect(result).to.equal('16062ce768787384c81fe17a7a60c7e3');
             });
