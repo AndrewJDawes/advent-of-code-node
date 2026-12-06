@@ -1,3 +1,4 @@
+import { assert } from 'chai';
 import md5 from 'md5';
 const MEMOIZE: boolean = true;
 export interface StringCharacterizerFiniteStateMachineInterface {
@@ -85,8 +86,94 @@ export class StringCharacterizerFiniteStateMachineFactoryA implements StringChar
     }
 }
 
+export function hashFunction(subject: string) {
+    return md5(subject);
+}
+
+export type hashFunctionType = (subject: string) => string;
+
+export function getHashFunctionMemoized() {
+    const memoized: Map<string, string> = new Map();
+    return (subject: string) => {
+        if (!memoized.has(subject)) {
+            memoized.set(subject, hashFunction(subject));
+        }
+        return memoized.get(subject);
+    };
+}
+
 export function generateHash(salt: string, index: number): string {
-    return md5(salt + index.toString());
+    return hashFunction(salt + index.toString());
+}
+
+export function generateHashStretched(aHashFunction: hashFunctionType) {
+    let hashMap: Map<string, LinkedHashItemInterface> = new Map();
+    return (subject: string, stretch: number) => {
+        let hashItem: LinkedHashItemInterface | undefined =
+            hashMap.get(subject);
+        if (undefined === hashItem) {
+            hashItem = new LinkedHashItemA(aHashFunction(subject));
+            hashMap.set(subject, hashItem);
+        }
+        for (let i = 0; i < stretch; i++) {
+            let nextHashItem: LinkedHashItemInterface | null =
+                hashItem.getChild();
+            if (null === nextHashItem) {
+                nextHashItem = new LinkedHashItemA(
+                    aHashFunction(hashItem.getSubject()),
+                );
+                hashItem.setChild(nextHashItem);
+                nextHashItem.setParent(hashItem);
+                hashMap.set(hashItem.getSubject(), nextHashItem);
+            }
+            hashItem = nextHashItem;
+        }
+        return hashItem.getSubject();
+    };
+}
+
+/*
+
+TODO:
+
+- Define data type of item which can be in sorted list. Item has to be linked, so contain reference to neighbor.
+- Bisecting or BTree indexed lookup to see: Have we ever calculated this key before?
+- Use a linked list to traverse until we find derived value we are looking for, or hit end
+- Append to linked list (and index) as needed.
+*/
+
+export interface LinkedHashItemInterface {
+    getSubject(): string;
+    getParent(): LinkedHashItemInterface | null;
+    getChild(): LinkedHashItemInterface | null;
+    setParent(parent: LinkedHashItemInterface): void;
+    setChild(child: LinkedHashItemInterface): void;
+}
+
+export class LinkedHashItemA implements LinkedHashItemInterface {
+    subject: string;
+    parent: LinkedHashItemInterface | null;
+    child: LinkedHashItemInterface | null;
+    constructor(subject: string) {
+        this.subject = subject;
+        this.parent = null;
+        this.child = null;
+    }
+    public getSubject(): string {
+        return this.subject;
+    }
+    public getParent(): LinkedHashItemInterface | null {
+        return this.parent;
+    }
+    public getChild(): LinkedHashItemInterface | null {
+        return this.child;
+    }
+    public setParent(parent: LinkedHashItemInterface): void {
+        this.parent = parent;
+    }
+    public setChild(child: LinkedHashItemInterface): void {
+        this.child = child;
+    }
 }
 
 export interface StringCharacterizerFiniteStateMachineCollectionInterface {
