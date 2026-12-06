@@ -35,10 +35,7 @@ class Solution implements InterfaceSolutionStrategy {
         const collection: StringCharacterizerFiniteStateMachineCollectionInterface =
             new StringCharacterizerFiniteStateMachineCollectionA(
                 input,
-                gethashFunctionAlwaysStretched(
-                    getHashFunctionMemoized(),
-                    this.stretch,
-                ),
+                gethashFunctionAlwaysStretched(hashFunction, this.stretch),
                 new StringCharacterizerFiniteStateMachineFactoryA(),
             );
         const keyGenerator = generateKey(
