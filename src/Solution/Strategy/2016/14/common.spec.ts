@@ -5,7 +5,6 @@ import sinonChai from 'sinon-chai';
 use(sinonChai);
 import {
     findFirstLetterWithStreakOrLonger,
-    generateHash,
     hasStreakOrLongerForLetter,
     rangeContainsStreakOrLongerForLetter,
     StringCharacterizerFiniteStateMachineA,
@@ -18,6 +17,8 @@ import {
     generateKey,
     getFirstLetterWithStreakOrLonger,
     getKeyByIndexOrGenerateMemoized,
+    generateHashStretched,
+    hashFunction,
 } from './common.js';
 
 describe('Solution 201614', () => {
@@ -68,30 +69,13 @@ describe('Solution 201614', () => {
                 expect(letters.findIndex((val) => val === 'd')).to.equal(-1);
             });
         });
-        describe('generateHash', () => {
-            it('yields consistent results given salt abc', () => {
-                const salt = 'abc';
-                expect(generateHash(salt, 0)).to.equal(
-                    '577571be4de9dcce85a041ba0410f29f',
-                );
-                expect(generateHash(salt, 1)).to.equal(
-                    '23734cd52ad4a4fb877d8a1e26e5df5f',
-                );
-                expect(generateHash(salt, 2)).to.equal(
-                    '63872b5565b2179bd72ea9c339192543',
-                );
-            });
-            it('generates hash which contains cc38887a5 when given salt abc and index 18', () => {
-                expect(generateHash('abc', 18)).to.contain('cc38887a5');
-            });
-        });
         describe('StringCharacterizerFiniteStateMachineCollectionA', () => {
             it('gets expected value at index', () => {
                 const salt = 'abc';
                 const sut =
                     new StringCharacterizerFiniteStateMachineCollectionA(
                         salt,
-                        generateHash,
+                        hashFunction,
                         new StringCharacterizerFiniteStateMachineFactoryA(),
                     );
                 expect(sut.getValueAtIndex(0).getSubject()).to.equal(
@@ -137,13 +121,12 @@ describe('Solution 201614', () => {
         describe('rangeContainsStreakOrLongerForLetter', () => {
             it('answers true when range contains exact streak', () => {
                 const salt = 'abc';
-                const hashGenerator = generateHash;
                 const factory =
                     new StringCharacterizerFiniteStateMachineFactoryA();
                 const manager =
                     new StringCharacterizerFiniteStateMachineCollectionA(
                         salt,
-                        hashGenerator,
+                        hashFunction,
                         factory,
                     );
                 expect(
@@ -152,13 +135,12 @@ describe('Solution 201614', () => {
             });
             it('answers true when range contains longer streak', () => {
                 const salt = 'abc';
-                const hashGenerator = generateHash;
                 const factory =
                     new StringCharacterizerFiniteStateMachineFactoryA();
                 const manager =
                     new StringCharacterizerFiniteStateMachineCollectionA(
                         salt,
-                        hashGenerator,
+                        hashFunction,
                         factory,
                     );
                 expect(
@@ -167,13 +149,12 @@ describe('Solution 201614', () => {
             });
             it('answers false when range only contains shorter streak', () => {
                 const salt = 'abc';
-                const hashGenerator = generateHash;
                 const factory =
                     new StringCharacterizerFiniteStateMachineFactoryA();
                 const manager =
                     new StringCharacterizerFiniteStateMachineCollectionA(
                         salt,
-                        hashGenerator,
+                        hashFunction,
                         factory,
                     );
                 expect(
@@ -182,13 +163,12 @@ describe('Solution 201614', () => {
             });
             it('answers false when range only contains no streak', () => {
                 const salt = 'abc';
-                const hashGenerator = generateHash;
                 const factory =
                     new StringCharacterizerFiniteStateMachineFactoryA();
                 const manager =
                     new StringCharacterizerFiniteStateMachineCollectionA(
                         salt,
-                        hashGenerator,
+                        hashFunction,
                         factory,
                     );
                 expect(
@@ -197,13 +177,12 @@ describe('Solution 201614', () => {
             });
             it('answers true when the startIndex is 40, the endIndex is 1041, target letter is e, and minimum streak is 5', () => {
                 const salt = 'abc';
-                const hashGenerator = generateHash;
                 const factory =
                     new StringCharacterizerFiniteStateMachineFactoryA();
                 const manager =
                     new StringCharacterizerFiniteStateMachineCollectionA(
                         salt,
-                        hashGenerator,
+                        hashFunction,
                         factory,
                     );
                 expect(
@@ -451,7 +430,7 @@ describe('Solution 201614', () => {
                 const collection: StringCharacterizerFiniteStateMachineCollectionInterface =
                     new StringCharacterizerFiniteStateMachineCollectionA(
                         'abc',
-                        generateHash,
+                        hashFunction,
                         new StringCharacterizerFiniteStateMachineFactoryA(),
                     );
                 const findFirstLetterWithStreakOrLongerSpy = sinon.spy(
@@ -475,7 +454,7 @@ describe('Solution 201614', () => {
                 const collection: StringCharacterizerFiniteStateMachineCollectionInterface =
                     new StringCharacterizerFiniteStateMachineCollectionA(
                         'abc',
-                        generateHash,
+                        hashFunction,
                         new StringCharacterizerFiniteStateMachineFactoryA(),
                     );
                 const findFirstLetterWithStreakOrLongerSpy = sinon.spy(
@@ -502,7 +481,7 @@ describe('Solution 201614', () => {
                 const collection: StringCharacterizerFiniteStateMachineCollectionInterface =
                     new StringCharacterizerFiniteStateMachineCollectionA(
                         'abc',
-                        generateHash,
+                        hashFunction,
                         new StringCharacterizerFiniteStateMachineFactoryA(),
                     );
                 const keyGenerator = generateKey(
@@ -525,7 +504,7 @@ describe('Solution 201614', () => {
                 const collection: StringCharacterizerFiniteStateMachineCollectionInterface =
                     new StringCharacterizerFiniteStateMachineCollectionA(
                         'abc',
-                        generateHash,
+                        hashFunction,
                         new StringCharacterizerFiniteStateMachineFactoryA(),
                     );
                 const keyGenerator = generateKey(
@@ -543,6 +522,23 @@ describe('Solution 201614', () => {
                     'ae2e85dd75d63e916a525df95e999ea0',
                 );
                 expect(sut(1).index).to.equal(92);
+            });
+        });
+        describe('generateHashStretched', () => {
+            it('returns 577571be4de9dcce85a041ba0410f29f when given abc0 and stretch 0', () => {
+                const sut = generateHashStretched(hashFunction);
+                const result = sut('abc0', 0);
+                expect(result).to.equal('577571be4de9dcce85a041ba0410f29f');
+            });
+            it('returns eec80a0c92dc8a0777c619d9bb51e910 when given abc0 and stretch 1', () => {
+                const sut = generateHashStretched(hashFunction);
+                const result = sut('abc0', 1);
+                expect(result).to.equal('eec80a0c92dc8a0777c619d9bb51e910');
+            });
+            it('returns 16062ce768787384c81fe17a7a60c7e3 when given abc0 and stretch 2', () => {
+                const sut = generateHashStretched(hashFunction);
+                const result = sut('abc0', 2);
+                expect(result).to.equal('16062ce768787384c81fe17a7a60c7e3');
             });
         });
     });

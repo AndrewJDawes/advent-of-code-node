@@ -2,9 +2,9 @@ import InterfaceSolutionStrategy from '../../../Interface/Strategy.js';
 import InterfaceInputFetcher from '../../../../InputFetcher/Interface/Service.js';
 import {
     findFirstLetterWithStreakOrLonger,
-    generateHash,
     generateKey,
     getKeyByIndexOrGenerateMemoized,
+    hashFunction,
     rangeContainsStreakOrLongerForLetter,
     StringCharacterizerFiniteStateMachineCollectionA,
     StringCharacterizerFiniteStateMachineCollectionInterface,
@@ -27,7 +27,7 @@ class Solution implements InterfaceSolutionStrategy {
         const collection: StringCharacterizerFiniteStateMachineCollectionInterface =
             new StringCharacterizerFiniteStateMachineCollectionA(
                 input,
-                generateHash,
+                hashFunction,
                 new StringCharacterizerFiniteStateMachineFactoryA(),
             );
         const keyGenerator = generateKey(

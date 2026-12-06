@@ -92,20 +92,6 @@ export function hashFunction(subject: string) {
 
 export type hashFunctionType = (subject: string) => string;
 
-export function getHashFunctionMemoized() {
-    const memoized: Map<string, string> = new Map();
-    return (subject: string) => {
-        if (!memoized.has(subject)) {
-            memoized.set(subject, hashFunction(subject));
-        }
-        return memoized.get(subject);
-    };
-}
-
-export function generateHash(salt: string, index: number): string {
-    return hashFunction(salt + index.toString());
-}
-
 export function generateHashStretched(aHashFunction: hashFunctionType) {
     let hashMap: Map<string, LinkedHashItemInterface> = new Map();
     return (subject: string, stretch: number) => {
@@ -129,6 +115,16 @@ export function generateHashStretched(aHashFunction: hashFunctionType) {
             hashItem = nextHashItem;
         }
         return hashItem.getSubject();
+    };
+}
+
+export function gethashFunctionAlwaysStretched(
+    hashFunction: hashFunctionType,
+    stretch: number,
+): hashFunctionType {
+    const stretchedHasFunction = generateHashStretched(hashFunction);
+    return (subject: string) => {
+        return stretchedHasFunction(subject, stretch);
     };
 }
 
@@ -183,12 +179,12 @@ export interface StringCharacterizerFiniteStateMachineCollectionInterface {
 }
 export class StringCharacterizerFiniteStateMachineCollectionA implements StringCharacterizerFiniteStateMachineCollectionInterface {
     salt: string;
-    generateHash: (salt: string, index: number) => string;
+    generateHash: hashFunctionType;
     stringCharacterizerFiniteStateMachineFactory: StringCharacterizerFiniteStateMachineFactoryInterface;
     stringCharacterizerFiniteStateMachines: StringCharacterizerFiniteStateMachineInterface[];
     constructor(
         salt: string,
-        generateHash: (salt: string, index: number) => string,
+        generateHash: hashFunctionType,
         stringCharacterizerFiniteStateMachineFactory: StringCharacterizerFiniteStateMachineFactoryInterface,
     ) {
         this.salt = salt;
@@ -203,7 +199,7 @@ export class StringCharacterizerFiniteStateMachineCollectionA implements StringC
         let fsm: StringCharacterizerFiniteStateMachineInterface | undefined =
             this.stringCharacterizerFiniteStateMachines[index];
         if (undefined === fsm) {
-            const hash = generateHash(this.salt, index);
+            const hash = this.generateHash(this.salt + index);
             fsm =
                 this.stringCharacterizerFiniteStateMachineFactory.fabricate(
                     hash,
