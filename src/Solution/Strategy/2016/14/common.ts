@@ -148,17 +148,6 @@ export function gethashFunctionAlwaysStretched(
         return stretchedHasFunction(subject, stretch);
     };
 }
-
-/*
-
-TODO:
-
-- Define data type of item which can be in sorted list. Item has to be linked, so contain reference to neighbor.
-- Bisecting or BTree indexed lookup to see: Have we ever calculated this key before?
-- Use a linked list to traverse until we find derived value we are looking for, or hit end
-- Append to linked list (and index) as needed.
-*/
-
 export interface LinkedHashItemInterface {
     getSubject(): string;
     getParent(): LinkedHashItemInterface | null;
